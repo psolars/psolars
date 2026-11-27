@@ -1,0 +1,111 @@
+# Domyślna konfiguracja sprzedambiznes-scout — skopiuj do business-scout/config.yaml
+# Wszystkie parametry oceny są tutaj, żeby dało się je zmieniać bez dotykania kodu.
+
+crawl:
+  base_url: "https://sprzedambiznes.pl"
+  list_path: "/firmy-na-sprzedaz"
+  delay_seconds: [2.0, 3.0]          # losowy odstęp między zapytaniami
+  retry_backoff_seconds: [5, 15, 45]
+  timeout_seconds: 30
+  user_agent: "sprzedambiznes-scout/1.0 (prywatne wyszukiwanie firmy do zakupu; niskie natezenie)"
+  cache_dir: "cache"
+  db_path: "data/scout.db"
+
+filter:
+  max_price: 400000                  # zł; oferty bez ceny zostają, jeśli pasują tematycznie
+  keep_without_price: true
+  excluded_keywords:                 # branże / tematy odrzucane
+    - gastronomi
+    - restauracj
+    - kawiarni
+    - pizzeri
+    - bar
+    - catering
+    - beauty
+    - kosmetyczn
+    - fryzjer
+    - salon urody
+    - spa
+    - fitness
+    - siłowni
+    - dzierżaw terenu
+    - dzierżawionym terenie
+  excluded_if_real_estate_main_value: true
+
+profile:
+  preferred_keywords:                # handel, hurt, e-commerce, B2B, części
+    - handel
+    - hurtowni
+    - sklep internetowy
+    - e-commerce
+    - dystrybucj
+    - części
+    - komponent
+    - zaopatrzeni
+    - przemysłow
+    - techniczn
+    - b2b
+    - eksport
+  catalog_niche_keywords:            # nisze z numerami katalogowymi
+    - numer katalogowy
+    - numery katalogowe
+    - części zamienne
+    - oem
+    - indeks
+    - łożysk
+    - uszczelk
+    - elektronik
+    - hydraulik
+    - pneumatyk
+    - narzędzi
+    - złączk
+  modernization_keywords:            # sygnały zaniedbania technologicznego
+    - brak sklepu
+    - bez sklepu internetowego
+    - telefonicznie
+    - mailowo
+    - e-mail
+    - stara strona
+    - brak strony
+    - ręcznie
+    - faks
+    - katalog papierowy
+  stability_keywords:
+    - stali klienci
+    - stałych klientów
+    - wieloletni
+    - wdrożenie
+    - przekazanie
+    - wsparcie
+  preferred_voivodeship: "dolnośląskie"
+
+scoring:
+  # Maksymalna liczba punktów w każdej kategorii (suma dodatnich = 100)
+  weights:
+    valuation: 25        # cena / dochód + marża
+    completeness: 10     # przychody, dochody, rok założenia
+    profile_fit: 25      # handel/B2B/e-commerce, nisza katalogowa, potencjał UE
+    modernization: 20    # potencjał cyfryzacji
+    stability: 15        # wiek firmy, stali klienci, wsparcie
+    location_bonus: 5    # dolnośląskie
+  valuation:
+    price_to_income_great: 2.0       # <= tego: pełne punkty
+    price_to_income_bad: 6.0         # >= tego: 0 punktów
+    suspicious_below: 1.0            # < tego: czerwona flaga zamiast bonusu
+    good_margin: 0.15
+  min_company_age_years_for_full: 10
+  red_flag_penalties:
+    estimated_income: 8              # „szacunkowy”, „dochód właściciela”
+    owner_dependent: 8
+    premises_not_included: 6
+    single_client_or_channel: 8
+    no_financials: 10
+    seasonality: 5
+    share_sale_liabilities: 6
+    suspiciously_low_price: 8
+  report_top_n: 20
+
+llm:
+  enabled: false                     # włącz tylko, gdy jest ANTHROPIC_API_KEY w środowisku
+  top_n: 50
+  max_score_adjustment: 10           # LLM może przesunąć wynik o max ±10 pkt
